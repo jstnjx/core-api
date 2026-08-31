@@ -3574,10 +3574,42 @@ paths:
       description: |
         Returns all the information required to manage an existing activity user interface.
 
-        At the moment a user interface only consists of pages.
+        The response contains Activity-wide UI properties and all configured pages.
       operationId: getActivityUi
       parameters:
         - $ref: '#/components/parameters/entity_id'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityUserInterface'
+        '400':
+          $ref: '#/components/responses/Err400BadRequest'
+        '401':
+          $ref: '#/components/responses/Err401Unauthorized'
+        '403':
+          $ref: '#/components/responses/Err403Forbidden'
+        '404':
+          $ref: '#/components/responses/Err404NotFound'
+    patch:
+      tags:
+        - activities
+      summary: Update Activity-wide user interface properties.
+      description: |
+        Update one or multiple Activity-wide user interface properties. Omitted properties remain unchanged.
+        Set `background` to `null` to remove the configured Activity background.
+      operationId: updateActivityUi
+      parameters:
+        - $ref: '#/components/parameters/entity_id'
+      requestBody:
+        description: Activity-wide user interface properties to update.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityUserInterfaceUpdate'
+        required: true
       responses:
         '200':
           description: Successful operation
@@ -6278,7 +6310,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ActivityUserInterface'
+                $ref: '#/components/schemas/UserInterface'
         '400':
           $ref: '#/components/responses/Err400BadRequest'
         '401':
@@ -6302,7 +6334,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ActivityUserInterface'
+                $ref: '#/components/schemas/UserInterface'
         '401':
           $ref: '#/components/responses/Err401Unauthorized'
         '403':
@@ -6330,7 +6362,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ActivityUserInterfacePageUpdate'
+              $ref: '#/components/schemas/UserInterfacePageUpdate'
         required: true
       responses:
         '201':
@@ -6365,7 +6397,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ActivityUserInterfacePage'
+                  $ref: '#/components/schemas/UserInterfacePage'
         '401':
           $ref: '#/components/responses/Err401Unauthorized'
         '403':
@@ -6400,7 +6432,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ActivityUserInterfacePage'
+                  $ref: '#/components/schemas/UserInterfacePage'
         '400':
           $ref: '#/components/responses/Err400BadRequest'
         '401':
@@ -6428,7 +6460,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ActivityUserInterfacePage'
+                  $ref: '#/components/schemas/UserInterfacePage'
         '401':
           $ref: '#/components/responses/Err401Unauthorized'
         '403':
@@ -6450,7 +6482,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ActivityUserInterfacePage'
+                $ref: '#/components/schemas/UserInterfacePage'
         '401':
           $ref: '#/components/responses/Err401Unauthorized'
         '403':
@@ -6473,7 +6505,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ActivityUserInterfacePageUpdate'
+              $ref: '#/components/schemas/UserInterfacePageUpdate'
         required: true
       responses:
         '200':
@@ -6481,7 +6513,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ActivityUserInterfacePage'
+                $ref: '#/components/schemas/UserInterfacePage'
         '400':
           $ref: '#/components/responses/Err400BadRequest'
         '401':
@@ -6510,7 +6542,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ActivityUserInterfacePage'
+                  $ref: '#/components/schemas/UserInterfacePage'
         '401':
           $ref: '#/components/responses/Err401Unauthorized'
         '403':
@@ -13402,10 +13434,21 @@ components:
         - `text`: show text only from field `text`.
         - `media_player`: show media information from the specified media-player entity specified in `media_player_id`.  
           The specified entity_id must be part of the included entities in the activity and of type media-player.
-        - `media_stream`: show a live or continuous media stream configured in the `stream` object. The Remote UI connects
-          directly to the configured URI; media data is not proxied through Core.
         - `select`: show a select box with the specified options from the select entity's `options` attribute.
         - `sensor`: show sensor value from the specified sensor entity specified in the `sensor` configuration object.
+      type: string
+      enum:
+        - icon
+        - text
+        - numpad
+        - media_player
+        - select
+        - sensor
+    ActivityUserInterfaceItemType:
+      description: |
+        Type of an Activity user interface item. Supports all standard user interface item types plus:
+        - `media_stream`: show a live or continuous media stream configured in the `stream` object. The Remote UI connects
+          directly to the configured URI; media data is not proxied through Core.
       type: string
       enum:
         - icon
@@ -13519,8 +13562,7 @@ components:
           default: 1
     UserInterfaceItem:
       description: |
-        A user interface item is either an icon, text, sensor value, media information from a media-player entity,
-        a media stream, or a select control.
+        A user interface item is either an icon, text, sensor value or media information from a media-player entity.
         - Icon and text items can be static or linked to a command specified in the `command` field.
         - The command object can only be used for `icon` and `text` items.
         - Default size is 1x1 if not specified.
@@ -13528,6 +13570,38 @@ components:
       properties:
         type:
           $ref: '#/components/schemas/UserInterfaceItemType'
+        icon:
+          $ref: '#/components/schemas/IconIdentifier'
+        text:
+          type: string
+          minLength: 1
+          maxLength: 50
+        media_player_id:
+          $ref: '#/components/schemas/EntityId'
+        select:
+          $ref: '#/components/schemas/UserInterfaceItemSelect'
+        sensor:
+          $ref: '#/components/schemas/UserInterfaceItemSensor'
+        command:
+          $ref: '#/components/schemas/EntityCommand'
+        location:
+          $ref: '#/components/schemas/GridLocation'
+        size:
+          $ref: '#/components/schemas/GridItemSize'
+      required:
+        - type
+        - location
+    ActivityUserInterfaceItem:
+      description: |
+        Activity user interface item. In addition to the standard widgets, an Activity can contain a `media_stream`
+        which is opened directly by Remote UI.
+        - Icon and text items can be static or linked to a command specified in the `command` field.
+        - The command object can only be used for `icon` and `text` items.
+        - Default size is 1x1 if not specified.
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ActivityUserInterfaceItemType'
         icon:
           $ref: '#/components/schemas/IconIdentifier'
         text:
@@ -13583,6 +13657,24 @@ components:
           default: cover
       required:
         - image
+    UserInterfacePage:
+      type: object
+      properties:
+        page_id:
+          $ref: '#/components/schemas/SimpleId'
+        name:
+          description: Optional page name
+          type: string
+        grid:
+          $ref: '#/components/schemas/GridSize'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserInterfaceItem'
+      required:
+        - page_id
+        - grid
+        - items
     ActivityUserInterfacePage:
       type: object
       properties:
@@ -13599,11 +13691,18 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/UserInterfaceItem'
+            $ref: '#/components/schemas/ActivityUserInterfaceItem'
       required:
         - page_id
         - grid
         - items
+    UserInterface:
+      type: object
+      properties:
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserInterfacePage'
     ActivityUserInterface:
       type: object
       properties:
@@ -13737,15 +13836,12 @@ components:
                 $ref: '#/components/schemas/EntityId'
             sequences:
               $ref: '#/components/schemas/ActivitySequences'
-    ActivityUserInterfacePageUpdate:
+    UserInterfacePageUpdate:
       type: object
       properties:
         name:
           description: Optional page name
           type: string
-        background:
-          description: Optional page background.
-          $ref: '#/components/schemas/ActivityUserInterfaceBackground'
         grid:
           $ref: '#/components/schemas/GridSize'
         items:
@@ -13755,6 +13851,35 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UserInterfaceItem'
+    ActivityUserInterfacePageUpdate:
+      type: object
+      properties:
+        name:
+          description: Optional page name
+          type: string
+        background:
+          description: Optional page background. Set to `null` to remove an existing page background.
+          oneOf:
+            - $ref: '#/components/schemas/ActivityUserInterfaceBackground'
+            - type: 'null'
+        grid:
+          $ref: '#/components/schemas/GridSize'
+        items:
+          description: |
+            Updated user interface items. An empty array will REMOVE all items, if the property is omitted the existing
+            configuration is not changed.
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityUserInterfaceItem'
+    ActivityUserInterfaceUpdate:
+      description: Activity-wide user interface properties to update. Omitted properties remain unchanged.
+      type: object
+      properties:
+        background:
+          description: Activity-wide background. Set to `null` to remove the configured background.
+          oneOf:
+            - $ref: '#/components/schemas/ActivityUserInterfaceBackground'
+            - type: 'null'
     ActivityGroupState:
       description: |
         - `OFF`: No included activity is running.

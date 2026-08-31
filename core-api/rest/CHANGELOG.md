@@ -10,6 +10,7 @@ This section contains unreleased changes which will be part of an upcoming relea
 
 ### Added
 - Activity-wide and per-page background image configuration.
+- New `PATCH /activities/{entityId}/ui` operation for Activity-wide user interface properties.
 - New Activity user interface widget `media_stream` for direct media-stream playback in Remote UI.
 
 ### Fixed
