@@ -1,0 +1,30 @@
+name: Refine Activity media schema
+
+on:
+  push:
+    branches:
+      - feat/activity-background-media-stream
+    paths:
+      - '.github/workflows/refine-activity-media-schema.yml'
+      - '.github/scripts/refine_activity_schema.py'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Refine Activity-only UI schemas
+        run: python3 .github/scripts/refine_activity_schema.py
+      - name: Commit refined schema
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add core-api/rest/UCR-core-openapi.yaml core-api/rest/CHANGELOG.md
+          git commit -m "fix: scope Activity media UI schema"
+          git push

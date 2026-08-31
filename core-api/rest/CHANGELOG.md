@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This section contains unreleased changes which will be part of an upcoming release.
 
+### Added
+- Activity-wide and per-page background image configuration.
+- New `PATCH /activities/{entityId}/ui` operation for Activity-wide user interface properties.
+- New Activity user interface widget `media_stream` for direct media-stream playback in Remote UI.
+
 ### Fixed
 - Schema validation errors found with the new redocly-cli linter.
 
