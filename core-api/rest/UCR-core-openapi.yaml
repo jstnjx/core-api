@@ -13402,6 +13402,8 @@ components:
         - `text`: show text only from field `text`.
         - `media_player`: show media information from the specified media-player entity specified in `media_player_id`.  
           The specified entity_id must be part of the included entities in the activity and of type media-player.
+        - `media_stream`: show a live or continuous media stream configured in the `stream` object. The Remote UI connects
+          directly to the configured URI; media data is not proxied through Core.
         - `select`: show a select box with the specified options from the select entity's `options` attribute.
         - `sensor`: show sensor value from the specified sensor entity specified in the `sensor` configuration object.
       type: string
@@ -13410,6 +13412,7 @@ components:
         - text
         - numpad
         - media_player
+        - media_stream
         - select
         - sensor
     UserInterfaceItemSelect:
@@ -13449,6 +13452,46 @@ components:
           default: true
       required:
         - sensor_id
+    UserInterfaceItemMediaStream:
+      description: |
+        Media stream item configuration. The Remote UI opens `url` directly; Core only stores and distributes the
+        configuration and never proxies the media payload. Supported URI schemes, containers and codecs depend on the
+        Remote UI platform and its multimedia backend.
+
+        The item's optional `text` field is used as the stream title when `show_title` is enabled.
+      type: object
+      properties:
+        url:
+          description: Media stream URI opened directly by the Remote UI.
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 2048
+        autoplay:
+          description: Start playback automatically while the containing Activity page is active.
+          type: boolean
+          default: true
+        muted:
+          description: Start the media stream muted.
+          type: boolean
+          default: true
+        fill_mode:
+          description: Scaling mode used when the stream aspect ratio differs from the UI item.
+          type: string
+          enum:
+            - fit
+            - crop
+          default: fit
+        show_title:
+          description: Show the UI item's `text` field as an overlay on the stream.
+          type: boolean
+          default: true
+        show_status:
+          description: Show the live playback status indicator while the stream is playing.
+          type: boolean
+          default: true
+      required:
+        - url
     GridLocation:
       description: Button placement in the grid with 0-based coordinates.
       type: object
@@ -13476,7 +13519,8 @@ components:
           default: 1
     UserInterfaceItem:
       description: |
-        A user interface item is either an icon, text, sensor value or media information from a media-player entity.
+        A user interface item is either an icon, text, sensor value, media information from a media-player entity,
+        a media stream, or a select control.
         - Icon and text items can be static or linked to a command specified in the `command` field.
         - The command object can only be used for `icon` and `text` items.
         - Default size is 1x1 if not specified.
@@ -13492,6 +13536,8 @@ components:
           maxLength: 50
         media_player_id:
           $ref: '#/components/schemas/EntityId'
+        stream:
+          $ref: '#/components/schemas/UserInterfaceItemMediaStream'
         select:
           $ref: '#/components/schemas/UserInterfaceItemSelect'
         sensor:
@@ -13505,6 +13551,38 @@ components:
       required:
         - type
         - location
+    ActivityUserInterfaceBackground:
+      description: |
+        Background image configuration for an Activity or an individual Activity UI page. `image` may contain a custom
+        background resource identifier or a URI supported by the Remote UI.
+      type: object
+      properties:
+        image:
+          description: Background image resource identifier or URI.
+          type: string
+          minLength: 1
+          maxLength: 2048
+        opacity:
+          description: Opacity of the background image.
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 1
+        overlay_opacity:
+          description: Opacity of the dark overlay rendered above the background image to preserve UI readability.
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.45
+        fill_mode:
+          description: Scaling mode used when the image aspect ratio differs from the Activity display area.
+          type: string
+          enum:
+            - cover
+            - fit
+          default: cover
+      required:
+        - image
     ActivityUserInterfacePage:
       type: object
       properties:
@@ -13513,6 +13591,9 @@ components:
         name:
           description: Optional page name
           type: string
+        background:
+          description: Optional page background rendered over the Activity-wide background.
+          $ref: '#/components/schemas/ActivityUserInterfaceBackground'
         grid:
           $ref: '#/components/schemas/GridSize'
         items:
@@ -13526,6 +13607,9 @@ components:
     ActivityUserInterface:
       type: object
       properties:
+        background:
+          description: Optional background applied to all Activity pages unless covered by a page background.
+          $ref: '#/components/schemas/ActivityUserInterfaceBackground'
         pages:
           type: array
           items:
@@ -13659,6 +13743,9 @@ components:
         name:
           description: Optional page name
           type: string
+        background:
+          description: Optional page background.
+          $ref: '#/components/schemas/ActivityUserInterfaceBackground'
         grid:
           $ref: '#/components/schemas/GridSize'
         items:
